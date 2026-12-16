@@ -1,0 +1,267 @@
+ObjC.import("Cocoa"); ObjC.import("WebKit")
+async function exercise(compressed){
+ const $=id=>document.getElementById(id)
+ function check(ok,m){if(!ok)throw Error(m)}
+ function fit(){check(document.documentElement.scrollWidth<=innerWidth,'overflow')}
+ fit()
+ if(compressed){
+   const dt520=new DataTransfer()
+   dt520.items.add(new File([Uint8Array.from(atob(compressed),c=>c.charCodeAt(0))],'synthetic.jsonlz4'))
+   $('files').files=dt520.files;$('files').dispatchEvent(new Event('change'))
+   for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+   check($('coverage').textContent.includes('520 distinct'),'fresh compressed input')
+   $('q').value='article 504';$('q').dispatchEvent(new Event('input'))
+   check($('list').children.length===1&&$('list').textContent.includes('topic/504'),'literal at extended length')
+   $('clear').click()
+ }
+ $('demo').click()
+ check($('list').children.length===3&&$('scores').children.length===2&&[...$('scores').children].every(n=>n.textContent.includes('2 of 3 · 1 only here')),'fictional matches')
+ check($('save').disabled,'default check')
+ fit()
+ $('list').querySelector('input').click()
+ $('q').value='hotel';$('q').dispatchEvent(new Event('input'))
+ check($('count').textContent.includes('1 outside'),'hidden')
+ let blob=null
+ URL.createObjectURL=v=>{blob=v;return 'blob:review'}
+ HTMLAnchorElement.prototype.click=()=>{}
+ window.confirm=()=>false;$('save').click()
+ check(!blob&&$('review').open&&$('listedOnly').disabled&&$('hiddenLinks').textContent.includes('Observatory tickets'),'review hidden selection')
+ $('reviewSave').click();check(!blob&&$('review').open,'refuse export')
+ $('cancelReview').click()
+ check(!$('review').open&&!$('hiddenLinks').children.length&&$('count').textContent.includes('1 outside'),'cancel review')
+ window.confirm=()=>true;$('save').click();$('reviewSave').click()
+ const out=await blob.text()
+ check(out.includes('Observatory tickets')&&!out.includes('Hotel')&&!out.includes('bus'),'opt-in')
+ $('q').value=''
+ $('ref').value='0';$('ref').dispatchEvent(new Event('change'))
+ check($('list').children.length===5&&$('save').disabled,'reference')
+ $('undo').click()
+ check($('undo').hidden&&$('list').children.length===8&&$('ref').value==='','undo exclusion')
+ $('clear').click();check($('results').hidden&&!$('list').children.length&&!$('scores').children.length&&!$('undo').textContent,'clear')
+ const delayed=new DataTransfer()
+ delayed.items.add(new File([JSON.stringify({windows:[{tabs:[{entries:[{url:'https://clear.example.org/test'}]}]}]})],'fictional-test-copy.json'))
+ const pending=File.prototype.arrayBuffer
+ File.prototype.arrayBuffer=async function(){await new Promise(ok=>setTimeout(ok,40));return pending.call(this)}
+ $('files').files=delayed.files;$('files').dispatchEvent(new Event('change'));$('clear').click()
+ await new Promise(ok=>setTimeout(ok,100))
+ File.prototype.arrayBuffer=pending
+ check($('results').hidden&&$('save').disabled&&!$('files').files.length&&!$('q').value&&
+   !/clear\.example|fictional-test|trip\.example|observatory tickets/i.test(document.querySelector('main').textContent),'clear while reading')
+ const dt=new DataTransfer()
+ const t={entries:[{title:'<b>unsafe markup</b>',url:'https://example.org/'+('x'.repeat(90))}]}
+ dt.items.add(new File([JSON.stringify({windows:[{tabs:[t]}]})],'win.json'))
+ dt.items.add(new File([JSON.stringify({spaces:[],tabs:[t,{entries:[{url:'https://example.org/2'}]}]})],'sidebar.json'))
+ dt.items.add(new File(['oops'],'bad.json'))
+ $('files').files=dt.files;$('files').dispatchEvent(new Event('change'))
+ for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+ check($('list').children.length===2&&$('notice').textContent.includes('bad.json'),'mixed inputs '+$('notice').textContent)
+ check(!$('list').querySelector('b')&&$('list').textContent.includes('<b>'),'markup')
+ fit()
+ const pinFiles=new DataTransfer()
+ const renamed={entries:[{title:'Forecast',url:'https://example.org/weather'}],pinned:true,zenStaticLabel:'Trip <i>notes</i>'}
+ pinFiles.items.add(new File([JSON.stringify({spaces:[],tabs:[renamed]})],'test-pin.json'))
+ $('files').files=pinFiles.files;$('files').dispatchEvent(new Event('change'))
+ for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+ $('q').value='trip';$('q').dispatchEvent(new Event('input'))
+ check($('list').children.length===1&&$('list').textContent.includes('Forecast')&&!$('list').querySelector('i'),'pin label search')
+ $('list').querySelector('input').click();$('save').click()
+ const nameCheck=await blob.text()
+ check(nameCheck.includes('Forecast')&&!nameCheck.includes('Trip'),'omit separate pin name from export')
+ // One literal-only LZ4 block for the file-input path. check.cjs uses the real lz4 compressor.
+ function pack(data){
+   const bytes=new TextEncoder().encode(JSON.stringify(data))
+   const header=new Uint8Array(12)
+   header.set(new TextEncoder().encode('mozLz40'))
+   new DataView(header.buffer).setUint32(8,bytes.length,true)
+   let extra=bytes.length-15
+   const lens=[240]
+   while(extra>=255){lens.push(255);extra-=255}
+   lens.push(extra)
+   return new Blob([header,new Uint8Array(lens),bytes])
+ }
+ const lots=Array.from({length:510},(_,i)=>({index:2,entries:[{url:'https://example.org/prior'},{url:'https://example.org/id/'+i,title:'Record '+i}]}))
+ const list=new DataTransfer()
+ list.items.add(new File([pack({windows:[{tabs:lots.slice(0,480)}]})],'restored.jsonlz4'))
+ list.items.add(new File([pack({spaces:[],tabs:lots})],'older.jsonlz4'))
+ $('files').files=list.files;$('files').dispatchEvent(new Event('change'))
+ for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+ check($('list').children.length===50&&!$('more').hidden,'large page')
+ $('more').click()
+ check($('list').children.length===100,'paging')
+ $('ref').value='0';$('ref').dispatchEvent(new Event('change'))
+ check($('list').children.length===30&&$('list').textContent.includes('Record 509')&&!$('list').textContent.includes('prior'),'510 to 30')
+ fit()
+ const saved=new DataTransfer()
+ function groupFile(n,name){
+   const doc={windows:[{tabs:[],_closedTabs:[{state:lots[3]}]}],savedGroups:[{name,tabs:[{state:lots[n]}]}]}
+   saved.items.add(new File([pack(doc)],name+'.jsonlz4'))
+ }
+ groupFile(0,'Atlas');groupFile(0,'Survey');groupFile(1,'Science')
+ $('files').files=saved.files;$('files').dispatchEvent(new Event('change'))
+ for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+ check(!$('list').children.length&&$('scope').options[1].text.includes('2'),'saved separated')
+ $('scope').value='saved';$('scope').dispatchEvent(new Event('change'))
+ $('q').value='survey';$('q').dispatchEvent(new Event('input'))
+ check($('list').children.length===1&&$('list').querySelector('label').textContent.includes('Survey'),'second matching group')
+ $('list').querySelector('input').click();$('save').click()
+ check((await blob.text()).includes('Survey / Record 0'),'correct source exported')
+ $('q').value='';$('scope').value='closed';$('scope').dispatchEvent(new Event('change'))
+ check($('list').children.length===1&&$('save').disabled&&$('list').textContent.includes('Record 3'),'closed only')
+ const one=new DataTransfer()
+ const previous={windows:[{tabs:lots.slice(0,500)},{private:true,tabs:[lots[509]]}]}
+ one.items.add(new File([pack({windows:[{tabs:lots.slice(480,505)}],lastSessionState:previous})],'paired.jsonlz4'))
+ $('files').files=one.files;$('files').dispatchEvent(new Event('change'))
+ for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+ const totals=()=>[...$('totals').querySelectorAll('b')].map(n=>n.textContent).join(',')
+ check(!$('prior').hidden&&totals()==='25,500,480','previous detected')
+ check($('list').children.length===25&&$('details').textContent.includes('privateRecords 1'),'current kept separate')
+ fit()
+ $('batch').click()
+ $('priorShow').click()
+ check($('scope').value==='priorOnly'&&$('save').disabled&&$('coverage').textContent.includes('480 distinct'),'previous difference')
+ check($('list').textContent.includes('embedded previous window'),'source evidence')
+ fit()
+ $('q').value='Record 47';$('q').dispatchEvent(new Event('input'))
+ check($('list').children.length===11,'search previous')
+ $('batch').click();$('save').click()
+ const previousOutput=await blob.text()
+ const previousIDs=[...previousOutput.matchAll(/id\/(\d+)"/g)].map(m=>Number(m[1]))
+ check(previousIDs.join(',')==='47,470,471,472,473,474,475,476,477,478,479','exact earlier export')
+ $('q').value='';$('scope').value='previous';$('scope').dispatchEvent(new Event('change'))
+ check($('coverage').textContent.includes('500 distinct')&&$('save').disabled,'review all previous')
+ const moved=new DataTransfer()
+ moved.items.add(new File([pack({windows:[{tabs:[{...lots[3],userContextId:4}]}],
+   lastSessionState:{windows:[{tabs:[lots[3],lots[7]]}]}})],'changed.jsonlz4'))
+ $('files').files=moved.files;$('files').dispatchEvent(new Event('change'))
+ for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+ $('priorShow').click()
+ check(totals()==='1,2,2'&&$('priorInfo').textContent.includes('1 pair')&&!$('focus').hidden,'container notice')
+ check($('list').textContent.includes('Already in a different container')&&$('list').children.length===2,'container row warning')
+ $('batch').click();$('anyContainer').click()
+ check($('list').children.length===1&&$('save').disabled&&$('list').textContent.includes('Record 7'),'hide changed container')
+ $('anyContainer').click()
+ check($('list').children.length===2,'undo changed container')
+ $('single').click()
+ check($('notice').textContent.includes('Synthetic')&&$('scope').value==='priorOnly'&&$('refLabel').hidden,'fictional file')
+ check(totals()==='25,500,480'&&$('list').children.length===3&&!$('list').textContent.includes('Rail news'),'rail search')
+ fit()
+ $('batch').click();$('save').click()
+ const demoIDs=[...(await blob.text()).matchAll(/library\.example\.org\/(\d+)"/g)].map(m=>m[1])
+ check(demoIDs.join(',')==='17,23,83','rail export')
+ $('scope').value='open';$('scope').dispatchEvent(new Event('change'))
+ check($('list').children.length===1&&$('list').textContent.includes('Rail news')&&!$('priorShow').hidden,'rail current')
+ $('scope').value='previous';$('scope').dispatchEvent(new Event('change'))
+ check($('list').children.length===4,'rail previous')
+ $('large').click()
+ check($('prior').hidden&&!$('priorInfo').textContent&&!totals()&&!$('refLabel').hidden&&$('scope').options.length===3,'clear previous')
+ check($('coverage').textContent.includes('101 distinct')&&$('save').disabled,'restart')
+ $('batch').click()
+ check($('count').textContent.startsWith('50 checked'),'avoid unlisted rows')
+ $('more').click();$('more').click();$('batch').click()
+ check($('count').textContent.startsWith('101 checked'),'all listed')
+ $('list').querySelector('input').click()
+ $('save').click()
+ const bulk=await blob.text()
+ check((bulk.match(/<DT>/g)||[]).length===100&&!bulk.includes('/item/1"')&&!bulk.includes('/item/102"'),'reviewed batch')
+ $('uncheck').click()
+ check($('save').disabled,'uncheck')
+ $('batch').click()
+ $('q').value='workshops';$('q').dispatchEvent(new Event('input'))
+ $('q').value='';$('q').dispatchEvent(new Event('input'))
+ check($('count').textContent.includes('51 outside')&&$('list').children.length===50,'off-page selection count')
+ blob=null;$('save').click()
+ check(!blob&&$('review').open&&$('hiddenLinks').children.length===50,'no immediate export')
+ check($('review').scrollWidth<=$('review').clientWidth,'review fits')
+ $('listedOnly').click()
+ const exported=async()=>[...(await blob.text()).matchAll(/item\/(\d+)"/g)].map(m=>Number(m[1]))
+ const firstPage=await exported()
+ check(firstPage.length===50&&firstPage.every((n,i)=>n===i+1),'listed only, exact set')
+ blob=null;$('save').click()
+ $('hiddenLinks').querySelector('input').click()
+ $('reviewSave').click()
+ check(!blob&&$('hiddenLinks').children.length===1&&$('hiddenLinks').textContent.includes('item/101'),'second review page')
+ $('hiddenLinks').querySelector('input').click()
+ $('reviewSave').click()
+ const selected=await exported()
+ check(selected.length===99&&selected.every((n,i)=>n===(i<50?i+1:i+2)),'exclude 51 and 101')
+ $('save').click()
+ $('review').dispatchEvent(new Event('cancel',{cancelable:true}))
+ check(!$('review').open&&!$('hiddenLinks').children.length,'escape review')
+ $('save').click();$('clear').click()
+ check(!$('review').open&&!$('hiddenLinks').textContent&&!$('reviewSummary').textContent&&$('save').disabled,'reset during review')
+ fit()
+ // Compare with plain URL subtraction, including the effect of choosing an older file.
+ async function compareCopies(){
+  const $=id=>document.getElementById(id)
+  const click=(el)=>{events++;el.click()}
+  const choose=(id,value)=>{events++;$(id).value=String(value);$(id).dispatchEvent(new Event("change"))}
+  function assert(ok,msg){if(!ok)throw Error(msg)}
+  let events=0,blob
+  URL.createObjectURL=b=>{blob=b;return 'blob:review'}
+  HTMLAnchorElement.prototype.click=function(){}
+  window.confirm=()=>{events++;return true}
+  const links=(a,b)=>Array.from({length:b-a+1},(_,i)=>({index:1,userContextId:0,entries:[{url:'https://archive.example.org/q/'+(((a+i)*1117+555)%8597),title:'Reference '+(((a+i)*11)%79)}]}))
+  const now=links(102,308),past=links(1,305),older=[...links(1,100),...links(309,468)]
+  for(let i=0;i<12;i++)now[i].userContextId=2
+  const currentURLs=new Set(now.map(t=>t.entries[0].url))
+  const baseline=new Set(past.map(t=>t.entries[0].url).filter(url=>!currentURLs.has(url)))
+  const output=[]
+  for (let m of ['mixed','pair','wrong-older']){
+   events=0;blob=null
+   const dt=new DataTransfer()
+   const add=(tabs,label)=>dt.items.add(new File([JSON.stringify({windows:[{tabs}]})],label))
+   add(now,'now.json');add(past,'yesterday.json');if(m!=='pair')add(older,'week-ago.json')
+   $('files').files=dt.files; $('files').dispatchEvent(new Event('change'));events+=2
+   for(let i=0;i<80&&$('results').hidden;i++)await new Promise(r=>setTimeout(r,10))
+   choose('ref',0)
+   const initial=$('coverage').textContent
+   if($('from')&&m!=='pair')choose('from',m==='mixed'?1:2)
+   if($('anyContainer')&&!$('anyContainer').checked&&!$('anyContainer').disabled)click($('anyContainer'))
+   const reduced=$('coverage').textContent
+   if(m==='mixed')assert(reduced.includes('160 more matches'),'missing other-copy warning')
+   if(m==='wrong-older')assert(reduced.includes('13 more matches'),'missing wrong-file warning')
+   fit()
+   while(!$('more').hidden&&events<16)click($('more'))
+   const rows=[...document.querySelectorAll('#list article')]
+   const originalCount=rows.length
+   click($('batch'))
+   let correction=0
+   for(const el of document.querySelectorAll('#list article')){
+     if(!baseline.has(el.querySelector('code').textContent)){click(el.querySelector('input'));correction++}
+   }
+   click($('save'))
+   const text=await blob.text(),got=[...text.matchAll(/HREF="([^"]+)"/g)].map(a=>a[1])
+   output.push([m,initial,reduced,originalCount,events,correction,got.length,got.filter(v=>!baseline.has(v)).length,[...baseline].filter(v=>!got.includes(v)).length])
+  }
+  const stats=output.map(a=>a.slice(3))
+  assert(JSON.stringify(stats)==='[[101,10,0,101,0,0],[101,9,0,101,0,0],[260,172,160,100,0,1]]','mixed comparison '+JSON.stringify(stats))
+ }
+ await compareCopies()
+ check(performance.getEntriesByType('resource').every(r=>r.name.startsWith('file:')),'external')
+ return 'PASS'
+}
+function wait(){ $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(.02)) }
+function runWidth(w,page,fixture) {
+ const dir=$.NSURL.fileURLWithPath($.NSFileManager.defaultManager.currentDirectoryPath)
+ const cfg=$.WKWebViewConfiguration.alloc.init
+ cfg.websiteDataStore=$.WKWebsiteDataStore.nonPersistentDataStore
+ const view=$.WKWebView.alloc.initWithFrameConfiguration($.NSMakeRect(0,0,w,800),cfg)
+ view.loadFileURLAllowingReadAccessToURL(dir.URLByAppendingPathComponent(page),dir)
+ for(let i=0;i<150&&(i<12||view.loading);i++)wait()
+ let done=false,out=''
+ function js(code){
+  done=false
+  view.evaluateJavaScriptCompletionHandler(code,(v,e)=>{out=ObjC.unwrap(e.localizedDescription)||ObjC.unwrap(v);done=true})
+  for(let i=0;i<150&&!done;i++)wait()
+  if(!done)throw Error('script timeout')
+ }
+ js("window.result='RUN';("+exercise.toString()+")("+JSON.stringify(fixture)+").then(r=>window.result=r).catch(e=>window.result=String(e));'started'")
+ for(let i=0;i<100;i++){wait();js("window.result");if(out!=='RUN')break}
+ if(out!=='PASS')throw Error(w+': '+(out||'WebKit timeout'))
+ console.log(page+' '+w+' '+out)
+}
+function run(args){
+ const fixture=args[0]||''
+ if(!fixture)console.log('No compressed fixture supplied. Skipping cold decode check.')
+ ;['index.html','Window-Trace.html'].forEach(page=>[320,375,768,1180].forEach(w=>runWidth(w,page,fixture)))
+}

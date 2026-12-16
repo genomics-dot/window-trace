@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Window Trace · Search backup copies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f0;color:#142f2f;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+main{max-width:960px;margin:auto;padding:clamp(15px,4vw,48px)}
+header,footer,.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #b6c8c2;padding-bottom:14px}
+strong{letter-spacing:.06em}h1{font-size:clamp(32px,5vw,50px);line-height:1.09;letter-spacing:-.04em;text-wrap:balance;margin:32px 0 12px}
+p{max-width:70ch}button,select,input{max-width:100%;padding:11px 15px;font:inherit;border:1px solid #8faaa3;border-radius:9px;background:#fff;color:inherit}
+button{cursor:pointer;font-weight:600}button:hover{background:#deede7}button:disabled{opacity:.5;cursor:default}
+.primary{background:#116450;color:white;border-color:#116450}.primary:hover{background:#0a4539}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd4b04;outline-offset:3px}
+.bar{justify-content:start;align-items:flex-end;margin:18px 0}.bar label{min-width:0;flex:1 1 230px}.bar label>*{display:block;width:100%;margin-top:5px;min-height:46px}
+select{appearance:none;padding-right:32px;background:linear-gradient(45deg,transparent 50%,#116450 50%) calc(100% - 19px) center / 6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,#116450 50%) calc(100% - 13px) center / 6px 6px no-repeat,#fff}
+small,summary,code,#details{font-size:.9rem;color:#405c59}summary{cursor:pointer;padding:5px 0}
+#notice{white-space:pre-line;color:#893914}
+#prior{margin:16px 0;padding:16px;border-radius:12px;background:#e0eee8}
+#prior h2{font-size:1.15rem;margin:0 0 10px}
+#priorInfo{margin:12px 0;font-size:.95rem}
+#totals{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#totals div{padding:10px;background:#fff;border-radius:8px;font-size:.88rem}
+#totals b{display:block;font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+#totals div:last-child{background:#135b4b;color:#fff}
+#priorShow{font-size:.95rem}
+#list article{padding:14px 16px;background:white;border:1px solid #d3dfd9;border-radius:11px;margin:9px 0}
+article label{font-weight:650;display:block;cursor:pointer}article input{accent-color:#116450;width:18px;height:18px;margin:0 9px 0 0;vertical-align:middle}
+article code{display:block;white-space:pre-wrap;margin:4px 0}
+footer{position:sticky;bottom:0;background:#dfede6;padding:12px;border-radius:12px;margin-top:12px}
+#coverage{font-size:1.12rem;font-weight:650;margin:14px 0 8px}
+dialog{width:min(620px,95vw);max-height:90vh;padding:18px;border:1px solid #8faaa3;border-radius:14px;color:inherit;background:#f6f6f0}
+dialog::backdrop{background:#102b2bb0}
+dialog h2{margin:0;font-size:1.25rem}
+dialog .bar{margin:12px 0 0}
+#hiddenLinks{max-height:38vh;overflow:auto}
+#hiddenLinks label{display:block;padding:10px 8px;background:white;border-bottom:1px solid #d3dfd9}
+#hiddenLinks input{width:18px;height:18px;vertical-align:middle;margin:0 8px 0 0}
+#hiddenLinks code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px;margin-bottom:12px}
+#scores div{padding:12px 16px;background:#e4efe9;border-radius:10px}
+#scores b,#scores small{display:block}progress{width:100%;height:8px;accent-color:#116450}
+#undo{padding:6px 10px;margin:8px 0;font-size:.94rem}
+#focus:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:0 0 12px}
+#focus label{max-width:100%}#focus select{min-height:42px}
+#anyContainer{width:18px;height:18px;vertical-align:middle;accent-color:#116450}
+main:has(#results:not([hidden])) h1{font-size:clamp(26px,4vw,38px);margin-top:18px}
+main:has(#results:not([hidden])) #intro{display:none}
+</style>
+<main>
+<header><strong>WINDOW TRACE</strong><small>Local comparison · Firefox &amp; Zen</small><button id="clear">Clear</button></header>
+<h1>Which backup still has your tabs?</h1>
+<p id="intro">Search copies of Firefox or Zen session files together. Hide links you already have and save the rest as bookmarks after review.</p>
+<div class="bar"><button class="primary" id="single">Try one Firefox file</button><button id="demo">Try a fictional trip</button><button id="large">Try 305 tabs</button><input type="file" hidden multiple id="files"><button id="pick">Choose backup copies</button></div>
+<details><summary>Which files does this read?</summary>
+<p>Try a fictional example first. Use copies of Firefox sessionstore backups or Zen sidebar backups from one profile. Choose 1–12 files, up to 32 MiB each before and after decoding. Leave the originals alone.</p>
+<p>Experimental. The reader and bookmark exporter passed a small test with Firefox 161.0.1 and fictional local pages. The embedded-session comparison was tested with synthetic data. No live Zen profile was tested.</p>
+<p>Firefox keeps files such as <code>recovery.jsonlz4</code> in <code>sessionstore-backups</code>. Zen also has dated files in <code>zen-sessions-backup</code>. Use the browser’s own recovery options first. Never share session files or point the tool at an entire profile.</p>
+<p>A Firefox file may also contain an earlier session. When detected, you can compare its open links with the open links stored at the top of that same file. This does not inspect your current browser.</p>
+<p>The page runs locally. Session data can include sensitive URLs. It checks the selected HTTP and HTTPS entries and recognized pin destinations. Saved groups and closed items have separate views. It skips internal pages, other history entries and records with recognized private flags. It cannot find unsaved pages, restore your account, reopen tabs or infer which ones you still want.</p></details>
+<p id="notice" role="status"></p>
+<section id="results" hidden>
+<div id="prior" hidden>
+<h2 id="priorTitle"></h2>
+<div id="totals"></div>
+<p id="priorInfo"></p><button id="priorShow">Show earlier links</button>
+</div>
+<div class="bar"><label>Look in<select id="scope"></select></label>
+<label>Search titles, groups or addresses<input type="search" placeholder="e.g. observatory" id="q"></label>
+<label id="refLabel">Hide addresses already in<select id="ref"></select></label></div>
+<div id="focus" hidden>
+<label id="fromLabel">Compare against <select id="from"></select></label>
+<label id="otherLabel"><input type="checkbox" id="anyContainer"> <span id="otherText"></span></label>
+</div>
+<small>Comparison changes clear your checks. Exclusions apply only in this section.</small>
+<button id="undo" hidden></button>
+<details><summary>File details and skipped records</summary><div id="details"></div></details>
+<p id="coverage" aria-live="polite"></p>
+<div id="scores"></div>
+<small>Each row groups one address and container. Old copies may include pages you closed on purpose.</small>
+<div class="bar"><button id="batch"></button><button id="uncheck">Uncheck all</button></div>
+<div id="list"></div><button id="more">Show more</button>
+<footer><span id="count" aria-live="polite"></span><button class="primary" id="save" disabled>Save checked bookmarks</button></footer>
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewSummary">
+<h2 id="reviewTitle">Checked links outside the list</h2>
+<p id="reviewSummary"></p>
+<div id="hiddenLinks"></div>
+<div class="bar"><button id="cancelReview" autofocus>Cancel</button><button id="listedOnly">Save listed only</button><button class="primary" id="reviewSave">Continue</button></div>
+</dialog>
+</section>
+<p><small>Bookmarks are an unencrypted file of links and titles. No workspace, folder, pin or container assignments are restored.</small></p>
+</main>
+<script src="codec.js"></script><script src="scan.js"></script><script src="ui.js"></script>
+</html>

@@ -1,0 +1,15 @@
+.DS_Store
+.window-trace-check-*/
+REVIEW.md
+reports.csv
+OUTREACH.md
+*.json
+*.jsonlz4*
+*.baklz4*
+*.sqlite*
+*.zip
+*.html
+!index.html
+!Window-Trace.html
+sessionstore-backups/
+zen-sessions-backup/
