@@ -2,6 +2,8 @@
 
 **Find missing tabs after a partial Firefox or Zen restore.** Compare backup copies, hide links you already have and export the ones you choose as bookmarks. A single Firefox file can sometimes hold both the current session and an earlier one.
 
+[Try two fictional examples](https://genomics-dot.github.io/window-trace/) without downloading anything. The preview accepts no files. Use the offline version below for private backup copies.
+
 [**Download Window-Trace.html**](https://github.com/genomics-dot/window-trace/raw/refs/heads/main/Window-Trace.html) and open the saved file in your browser. No extension, server or build step. You can also [inspect the standalone source](Window-Trace.html).
 
 **Experimental.** Try the fictional examples first. Use copies only and keep your originals private. Firefox wrote and imported the test data in an isolated check. Zen and the embedded-session comparison still need real-browser verification.
