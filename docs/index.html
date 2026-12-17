@@ -1,0 +1,106 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Window Trace contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-mHOY11c6B7GJZ+sehPfCrJB1GMBZyokMGQXmQgB9uOg='; style-src 'sha256-BPlGB/CeLMuk78JEU8d9rRUQWETGaPTabaVn5VWSJkw='">
+<title>Window Trace · Find the missing tabs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#113b34;background:#f5f5ed;font:16px/1.45 system-ui}
+main{max-width:890px;margin:auto;padding:20px clamp(14px,4vw,40px) 36px}
+header,nav,.row,section{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:16px;border-bottom:1px solid #b9ccc4}
+header b{font-size:21px;letter-spacing:-.05em}
+header span{font-size:14px}
+a{color:inherit;text-underline-offset:4px;font-weight:650}
+header a{padding:10px 15px;background:#115e4b;color:white;border-radius:10px;text-decoration:none}
+nav{justify-content:start;margin:24px 0 18px;gap:7px}
+button{font:inherit;font-weight:600;color:inherit;background:white;border:1px solid #91aaa0;padding:10px 16px;border-radius:10px;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:#124f43;border-color:#124f43}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #b34212;outline-offset:3px}
+h1{font:500 clamp(35px,5vw,54px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:17px 0 12px;text-wrap:balance}
+p{max-width:72ch;margin:8px 0 18px}
+.row{margin-bottom:8px;border:1px solid #d7dfd4;background:white;padding:12px 16px;border-radius:12px}
+details{flex:1;min-width:min(100%,190px)}
+summary{cursor:pointer;font-weight:650;padding:6px 0}
+code{font-size:14px;overflow-wrap:anywhere;display:block;margin-bottom:6px}
+.tag{background:#e1f1e7;border-radius:6px;padding:4px 10px;color:#144f3f;font-weight:650;font-size:14px}
+.kept{background:#eeeae2;color:#625734}
+section{margin:18px 0 10px}
+section button{font-size:15px}
+#hint{color:#425f54;font-size:14px}
+footer{border-top:1px solid #b9ccc4;margin:20px 0 8px;padding-top:18px}
+footer small{display:block;margin-top:16px;color:#426259}
+@media(max-width:500px){nav button{font-size:14px;padding:11px 8px;flex:1}header span{display:block}header a{padding:10px;font-size:14px}.row{gap:6px;padding:10px 12px}details{min-width:100%}h1{font-size:34px}}
+</style>
+<main>
+<header><div><b>Window Trace</b> <span>· Fictional demo</span></div><a href="https://github.com/genomics-dot/window-trace">Get the offline tool ↗</a></header>
+<noscript>This interactive example needs JavaScript. The GitHub page includes a screenshot and instructions.</noscript>
+<nav aria-label="Example"><button id="one" aria-pressed="true">One Firefox file</button><button id="many" aria-pressed="false">Several backups</button></nav>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<section aria-label="Results"><b id="count" role="status"></b><button id="filter">Hide open tabs</button></section>
+<div id="rows"></div>
+<p id="hint">Expand a title to see where it came from. The addresses are fictional.</p>
+<footer>
+<b>Missing real Firefox tabs?</b>
+<p>Try <strong>about:sessionrestore</strong> in Firefox first. If that fails, follow <a href="https://support.mozilla.org/en-US/kb/how-restore-browsing-session-backup">Mozilla’s instructions</a> to make a private copy of your backups. Leave the originals alone.</p>
+<a href="https://github.com/genomics-dot/window-trace#how-to-compare-your-backups">How to compare copies and save selected bookmarks ↗</a>
+<small>This demo shows precomputed results from invented data. It accepts no files. The offline tool can only find links saved in readable records. It can’t tell which tabs you meant to close or restore a session. Built with Codex.</small>
+</footer>
+</main>
+<script>
+'use strict';
+const examples=[[{"title":"Rail timetable","url":"https://library.example.org/17","where":"embedded previous window 1 · tab 17","source":"Earlier only"},{"title":"Rail tickets","url":"https://library.example.org/23","where":"embedded previous window 1 · tab 23","source":"Earlier only"},{"title":"Rail map","url":"https://library.example.org/83","where":"embedded previous window 1 · tab 83","source":"Earlier only"},{"title":"Rail news","url":"https://library.example.org/488","where":"embedded previous window 1 · tab 488","source":"Still open"}],[{"title":"Observatory tickets","url":"https://trip.example.org/3","where":"Monday · window 1 · tab 4","source":"Monday"},{"title":"Observatory bus","url":"https://trip.example.org/4","where":"Monday · window 1 · tab 5 / Tuesday · window 1 · tab 4","source":"Monday + Tuesday"},{"title":"Observatory hours","url":"https://trip.example.org/7","where":"Tuesday · window 1 · tab 6","source":"Tuesday"}]];
+const $=id=>document.getElementById(id);
+let mode=0,step=0;
+function node(tag,text,cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;return el;
+}
+function show(){
+ const all=examples[mode];
+ const selected=all.filter(r=>!step||(mode?r.source.includes(step===1?'Monday':'Tuesday'):r.source!=='Still open'));
+ $('one').setAttribute('aria-pressed',String(!mode));
+ $('many').setAttribute('aria-pressed',String(!!mode));
+ $('title').textContent=mode?'Which backup has my trip plans?':'Firefox reopened 25 tabs. Where are my train tickets?';
+ $('intro').textContent=mode?'The reopened tabs have none of the observatory pages. Monday has the tickets. Tuesday has the hours. Compare copies to see what each one misses.':'This example file also holds an earlier session with 500 links. Four matched “rail”. Hide what’s still open to see which three you might want back.';
+ $('count').textContent=mode?['Both copies · 3 distinct pages','Monday · 2 of 3 pages','Tuesday · 2 of 3 pages'][step]:step?'3 earlier-only matches':'4 earlier matches';
+ $('filter').textContent=mode?['Show Monday only','Show Tuesday only','Compare both copies'][step]:step?'Show all four':'Hide open tabs';
+ $('rows').replaceChildren(...selected.map(r=>{
+   const row=node('div','','row'),d=node('details','');
+   d.append(node('summary',r.title),node('code',r.url),node('small',r.where));
+   row.append(d,node('span',r.source,r.source==='Still open'?'tag kept':'tag'));
+   return row;
+ }));
+}
+$('one').onclick=()=>{mode=0;step=0;show()};
+$('many').onclick=()=>{mode=1;step=0;show()};
+$('filter').onclick=()=>{step=(step+1)%(mode?3:2);show()};
+show();
+</script>
+</html>
